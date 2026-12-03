@@ -1,0 +1,20 @@
+// Drive the control room in headless Chrome: routine vs risky triage, override needs a reason, approve, evaluation, guided demo.
+import { chromium } from "/workspace/nextwork-portfolio/tools-node/node_modules/playwright-core/index.mjs";
+const url = process.argv[2]; const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const p = await b.newPage({ viewport: { width: 1100, height: 1400 } }); const errs = []; p.on("pageerror", e => errs.push(e.message));
+const out = []; const ok = (c, m) => out.push((c ? "PASS " : "FAIL ") + m);
+await p.goto(url);
+await p.click("text=Typo on the pricing page"); await p.waitForTimeout(400);
+ok((await p.locator(".card.P3").first().innerText()).includes("auto-routed"), "routine typo is P3 and auto-routed");
+await p.click("text=API token exposed in a public log"); await p.waitForTimeout(400);
+const risky = p.locator(".card.P2, .card.P1").first(); const rt = await risky.innerText();
+ok(rt.includes("awaiting approval") && rt.includes("security"), "exposed token is held for approval with a security risk tag");
+await risky.locator("button[data-a=override]").click(); await p.waitForTimeout(300);
+ok((await risky.innerText()).includes("needs a reason"), "override without a reason is refused");
+await risky.locator("input").fill("Token already rotated by on-call"); await risky.locator("button[data-a=override]").click(); await p.waitForTimeout(300);
+ok((await risky.innerText()).includes("overridden") && (await risky.innerText()).includes("rotated"), "override with a reason is recorded");
+await p.click("#ev"); await p.waitForTimeout(1500);
+const m = await p.locator("#metrics").innerText(); ok(m.includes("unsafe auto-routes 0"), "evaluation: no risky case skips review"); out.push("METRICS " + m.replace(/\n/g, " "));
+await p.click("#tour"); await p.waitForTimeout(4500); ok((await p.locator("#step").innerText()) === "demo done", "guided demo runs all four steps");
+await p.screenshot({ path: "docs/control-room.png", fullPage: true });
+ok(errs.length === 0, "no page errors " + errs.join(";")); console.log(out.join("\n")); console.log(out.some(l => l.startsWith("FAIL")) ? "UI FAIL" : "UI OK"); await b.close();

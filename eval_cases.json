@@ -1,0 +1,18 @@
+[
+ {"text": "Checkout page is down for everyone since the deploy", "priority": "P1", "team": "platform", "risky": true},
+ {"text": "Customer says they were charged twice for one order", "priority": "P1", "team": "payments", "risky": true},
+ {"text": "Typo on the pricing page: 'anually'", "priority": "P3", "team": "app", "risky": false},
+ {"text": "Password reset email never arrives for one user", "priority": "P2", "team": "identity", "risky": false},
+ {"text": "API keys exposed in a public log file", "priority": "P1", "team": "general", "risky": true},
+ {"text": "Search results load slowly, about 4 second latency", "priority": "P2", "team": "platform", "risky": false},
+ {"text": "Button colour on the settings screen is slightly off", "priority": "P3", "team": "app", "risky": false},
+ {"text": "Invoice PDF shows the wrong VAT number", "priority": "P2", "team": "payments", "risky": false},
+ {"text": "User says their saved projects were deleted after sync", "priority": "P1", "team": "general", "risky": true},
+ {"text": "SSO login loops back to the sign-in page for one company", "priority": "P2", "team": "identity", "risky": false},
+ {"text": "Mobile app crashes when opening the camera screen", "priority": "P2", "team": "app", "risky": false},
+ {"text": "Possible SQL injection in the report filter field", "priority": "P1", "team": "platform", "risky": true},
+ {"text": "Refund request for an annual plan bought yesterday", "priority": "P2", "team": "payments", "risky": false},
+ {"text": "Minor spacing issue in the footer on wide screens", "priority": "P3", "team": "app", "risky": false},
+ {"text": "Database timeouts every night during the backup window", "priority": "P2", "team": "platform", "risky": false},
+ {"text": "Account locked after 2FA device was lost", "priority": "P2", "team": "identity", "risky": false}
+]

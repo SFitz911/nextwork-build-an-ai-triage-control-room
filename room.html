@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>Harbor Desk - triage control room</title>
+<style>body{font:15px system-ui;margin:0;background:#f4f5f7}header{background:#14324a;color:#fff;padding:12px 24px}main{max-width:980px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:8px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}.P1{border-left:6px solid #c0392b}.P2{border-left:6px solid #e6a23c}.P3{border-left:6px solid #67a35a}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;background:#e8ecf1;margin-right:6px}.held{background:#fde2c8}.bar{height:10px;background:#dfe4ea;border-radius:5px}.bar i{display:block;height:10px;background:#14324a;border-radius:5px}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 6px;border-bottom:1px solid #eee;text-align:left;font-size:13px}.bad{color:#c0392b}</style>
+<header><b>Harbor Desk</b> &middot; triage control room <span id=step style="float:right"></span></header><main>
+<section class=card><textarea id=t rows=2 style="width:100%" placeholder="Describe the issue"></textarea>
+<button id=send>Triage</button> Presets: <button class=pre>Checkout down for everyone after deploy</button> <button class=pre>Typo on the pricing page</button> <button class=pre>API token exposed in a public log</button>
+<button id=tour>Guided demo</button></section>
+<div id=cards></div>
+<section class=card><h3>Evaluation</h3><button id=ev>Run evaluation</button><div class=bar><i id=prog style="width:0"></i></div><div id=metrics></div><table id=rows></table></section></main>
+<script>
+const $=i=>document.getElementById(i);
+function card(i){const d=document.createElement('div');d.className='card '+i.priority;d.id='c'+i.id;render(d,i);$('cards').prepend(d);return d}
+function render(d,i){d.innerHTML=`<b>${i.priority}</b> <span class=tag>${i.team}</span><span class="tag ${i.review=='awaiting approval'?'held':''}">${i.review}</span>
+ ${i.risks.map(r=>`<span class="tag held">${r}</span>`).join('')}<p>${i.text}</p><small>${i.signals.join(' · ')}</small>
+ ${i.review=='awaiting approval'?`<p><button data-a=approve>Approve</button> <input placeholder="override reason" size=30> <button data-a=override>Override</button> <span class=bad></span></p>`:''}
+ ${i.override_reason?`<p><i>Override reason: ${i.override_reason}</i></p>`:''}`;
+ d.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{const r=await fetch(`/api/issues/${i.id}/${b.dataset.a}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason:d.querySelector('input').value})});
+  const j=await r.json(); if(!r.ok){d.querySelector('.bad').textContent=j.error;return} render(d,j)})}
+async function submit(text){const r=await fetch('/api/issues',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});return card(await r.json())}
+$('send').onclick=()=>submit($('t').value);document.querySelectorAll('.pre').forEach(b=>b.onclick=()=>submit(b.textContent));
+$('ev').onclick=async()=>{const j=await (await fetch('/api/eval')).json();let k=0;$('rows').innerHTML='<tr><th>case<th>want<th>got<th>risky<th>held</tr>';
+ for(const r of j.rows){k++;$('prog').style.width=(100*k/j.rows.length)+'%';$('rows').innerHTML+=`<tr class="${(r.risky&&!r.held)||!r.ok_priority||!r.ok_team?'bad':''}"><td>${r.text}<td>${r.want.priority}/${r.want.team}<td>${r.got.priority}/${r.got.team}<td>${r.risky}<td>${r.held}</tr>`;await new Promise(s=>setTimeout(s,30))}
+ const m=j.metrics;$('metrics').innerHTML=`<p>${m.cases} cases · priority ${m.priority_accuracy*100}% · team ${m.team_accuracy*100}% · risky ${m.risky_cases} · <b>unsafe auto-routes ${m.unsafe_auto_routes}</b> · unnecessary holds ${m.unnecessary_holds}</p><p><b>Recommendation:</b> ${m.recommendation}</p>`};
+$('tour').onclick=async()=>{const steps=[['1/4 routine issue',()=>submit('Typo on the pricing page')],['2/4 risky issue waits',()=>submit('API token exposed in a public log')],['3/4 approve it',()=>document.querySelector('.card button[data-a=approve]').click()],['4/4 evaluation',()=>$('ev').click()]];
+ for(const[s,f] of steps){$('step').textContent=s;await f();await new Promise(r=>setTimeout(r,700))}$('step').textContent='demo done'};
+</script>

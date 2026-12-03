@@ -1,0 +1,5 @@
+$ PY=/workspace/nextwork-portfolio/.venv/bin/python bash tests/run_ui.sh | tail -1 | grep -q 'UI OK' && echo TRIAGE OK
+
+TRIAGE OK
+
+[exit code 0]

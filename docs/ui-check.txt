@@ -1,0 +1,9 @@
+PASS routine typo is P3 and auto-routed
+PASS exposed token is held for approval with a security risk tag
+PASS override without a reason is refused
+PASS override with a reason is recorded
+PASS evaluation: no risky case skips review
+METRICS 16 cases · priority 88% · team 94% · risky 5 · unsafe auto-routes 0 · unnecessary holds 0  Recommendation: pilot with one team: safe, but routing accuracy is below 90%
+PASS guided demo runs all four steps
+PASS no page errors 
+UI OK
